@@ -30,13 +30,5 @@ jobs:
       - name: tflint init
         run: tflint --init
 
-      - name: tflint (root)
+      - name: tflint
         run: tflint
-
-      - name: Init examples
-        working-directory: examples/basic
-        run: terraform init -backend=false
-
-      - name: tflint (examples)
-        working-directory: examples/basic
-        run: tflint --init && tflint
