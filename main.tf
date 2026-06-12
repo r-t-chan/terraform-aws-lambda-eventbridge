@@ -1,10 +1,6 @@
-locals {
-  function_name = var.function_name
-}
-
 # ── CloudWatch log group (explicit, with retention) ──────────────────────────
 resource "aws_cloudwatch_log_group" "this" {
-  name              = "/aws/lambda/${local.function_name}"
+  name              = "/aws/lambda/${var.function_name}"
   retention_in_days = var.log_retention_days
   tags              = var.tags
 }
@@ -21,7 +17,7 @@ data "aws_iam_policy_document" "assume" {
 }
 
 resource "aws_iam_role" "this" {
-  name               = "${local.function_name}-role"
+  name               = "${var.function_name}-role"
   assume_role_policy = data.aws_iam_policy_document.assume.json
   tags               = var.tags
 }
@@ -38,7 +34,7 @@ data "aws_iam_policy_document" "logs" {
 }
 
 resource "aws_iam_role_policy" "logs" {
-  name   = "${local.function_name}-logs"
+  name   = "${var.function_name}-logs"
   role   = aws_iam_role.this.id
   policy = data.aws_iam_policy_document.logs.json
 }
@@ -52,7 +48,7 @@ resource "aws_iam_role_policy_attachment" "extra" {
 
 # ── Lambda function ───────────────────────────────────────────────────────────
 resource "aws_lambda_function" "this" {
-  function_name    = local.function_name
+  function_name    = var.function_name
   filename         = var.package_path
   source_code_hash = filebase64sha256(var.package_path)
   handler          = var.handler
@@ -74,8 +70,8 @@ resource "aws_lambda_function" "this" {
 
 # ── EventBridge schedule ──────────────────────────────────────────────────────
 resource "aws_cloudwatch_event_rule" "schedule" {
-  name                = "${local.function_name}-schedule"
-  description         = "Schedule for ${local.function_name}"
+  name                = "${var.function_name}-schedule"
+  description         = "Schedule for ${var.function_name}"
   schedule_expression = var.schedule_expression
   state               = var.schedule_enabled ? "ENABLED" : "DISABLED"
   tags                = var.tags
